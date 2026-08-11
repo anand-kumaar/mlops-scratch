@@ -1,0 +1,43 @@
+name: CI and Conditional Train
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    outputs:
+      model_or_data_changed: ${{ steps.filter.outputs.model_data }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - run: pip install -r requirements.txt
+      - run: pytest
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            model_data:
+              - 'src/model/**'
+              - 'data/**'
+  train:
+    needs: lint-and-test
+    if: needs.lint-and-test.outputs.model_or_data_changed=='true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - run: python src/model/train.py
+
+
