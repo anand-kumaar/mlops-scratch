@@ -12,4 +12,4 @@ model.fit(X_train, y_train)
 
 preds = model.predict(X_test)
 acc = accuracy_score(y_test, preds)
-print(f"Accuracy: {acc:.4f}")
+print(f"Accuracy: {acc:.2f}")
